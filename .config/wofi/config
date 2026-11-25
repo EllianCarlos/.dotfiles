@@ -1,0 +1,7 @@
+# wofi settings (the whole .config/wofi dir is linked by dotfiles.nix).
+# Icons: allow_images + image_size; 24px sits right beside the 14px text.
+mode=drun
+allow_images=true
+image_size=24
+insensitive=true
+prompt=run

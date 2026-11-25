@@ -19,6 +19,7 @@
     ],
 
     "modules-right": [
+        "custom/recording",
         "tray",
         "idle_inhibitor",
         "disk",
@@ -26,6 +27,7 @@
         "memory",
         "cpu",
         "custom/language",
+        "custom/notifications",
         // "custom/keyboard-layout",
         //"custom/PBPbattery",
         // "backlight#icon",
@@ -73,18 +75,18 @@
         "format": "{}",
     },
 
-    // G535 headset battery, via wb-headset (wraps headsetcontrol). Left
+    // G535 headset battery, via headset-tui (wraps headsetcontrol). Left
     // click opens the sidetone TUI in a new wezterm window; right click
     // toggles sidetone. Auto-hides (empty exec output) when the headset's
     // USB dongle is unplugged.
     "custom/headsetcontrol": {
-        "exec": "wb-headset --waybar-status",
+        "exec": "headset-tui --waybar-status",
         "return-type": "json",
         "interval": 10,
         "format": "{text}",
         "tooltip": true,
-        "on-click": "wezterm start -- wb-headset",
-        "on-click-right": "wb-headset --toggle-sidetone &",
+        "on-click": "wezterm start -- headset-tui",
+        "on-click-right": "headset-tui --toggle-sidetone &",
     },
 
     "clock": {
@@ -111,6 +113,28 @@
         "format": "  {}", // Icon: input-method
         "tooltip-format": "Fcitx5 input method\nClick or press SUPER+I to toggle",
         "on-click": "fcitx5-remote -t",
+    },
+
+    // Blinking red dot while voice-type is recording; hidden when idle.
+    "custom/recording": {
+        "exec": "bash ~/.config/waybar/recording-status.sh",
+        "return-type": "json",
+        "interval": 1,
+        "format": "{}",
+        "tooltip": true,
+        "on-click": "voice-type",
+    },
+
+    "custom/notifications": {
+        "exec": "bash ~/.config/waybar/notifications.sh",
+        "return-type": "json",
+        "interval": 2,
+        "format": "{}",
+        "tooltip": true,
+        // click: history list; right-click: toggle do-not-disturb; middle: dismiss all
+        "on-click": "bash ~/.config/waybar/notifications-history.sh",
+        "on-click-right": "makoctl mode -t do-not-disturb",
+        "on-click-middle": "makoctl dismiss --all",
     },
 
     "custom/keyboard-layout": {
@@ -204,20 +228,20 @@
             "car": "",
             "default": [""]
         },
-        "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
         "on-click-right": "pavucontrol",
-        "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +2%",
-        "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -2%",
+        "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 2%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-",
     },
 
     "pulseaudio#microphone": {
         "format": "{format_source}",
         "format-source": " {volume}%",
         "format-source-muted": " ",
-        "on-click": "pamixer --default-source -t",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
         "on-click-right": "pavucontrol",
-        "on-scroll-up": "pamixer --default-source -i 5",
-        "on-scroll-down": "pamixer --default-source -d 5",
+        "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ 5%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
         "scroll-step": 5
     },
 

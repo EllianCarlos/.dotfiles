@@ -21,6 +21,10 @@
 @define-color red       #FF5C57;
 
 /* stepped blink — 2 steps, no easing */
+@keyframes blink-recording {
+  to { color: @faint; }
+}
+
 @keyframes blink-critical {
   to { color: @void; background-color: @red; }
 }
@@ -54,7 +58,7 @@ tooltip label { color: @text; padding: 4px 8px; }
 #battery, #clock, #backlight, #cpu, #custom-keyboard-layout, #disk, #memory,
 #custom-weather, #network, #pulseaudio, #temperature, #tray, #idle_inhibitor,
 #window, #custom-power, #custom-media, #custom-language, #custom-PBPbattery,
-#custom-headsetcontrol, #custom-fcitx5 {
+#custom-headsetcontrol, #custom-fcitx5, #custom-notifications, #custom-recording {
   padding: 0 10px;
   color: @secondary;
   background-color: transparent;
@@ -120,6 +124,19 @@ tooltip label { color: @text; padding: 4px 8px; }
   animation-direction: alternate;
 }
 
+#custom-notifications.none, #custom-notifications.off { color: @secondary; }
+#custom-notifications.pending { color: @cyan; }
+#custom-notifications.dnd { color: @yellow; }
+#custom-recording.recording {
+  color: @red;
+  animation-name: blink-recording;
+  animation-duration: 800ms;
+  animation-timing-function: steps(2);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+/* Nerd Font glyphs here sit right of centre in their cell: shift them left 4px */
+#custom-notifications, #idle_inhibitor { padding: 0 14px 0 6px; }
 #custom-power { color: @muted; }
 #custom-power:hover { color: @red; }
 

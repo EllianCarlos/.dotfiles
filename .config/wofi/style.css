@@ -1,7 +1,7 @@
 /* TTY design system — wofi
  * Panel surface, 1px yellow frame (it is the focused surface),
  * inset input well, selection = full-width yellow bar with black text.
- * Pair with: wofi --show drun --insensitive --prompt "run"   (no -I: no icons)
+ * Icons come from ./config (allow_images, image_size=24).
  */
 
 * {
@@ -53,3 +53,6 @@ window {
 #expander-box { margin-left: 18px; }
 #entry arrow  { color: #8C8C84; }
 #entry:selected arrow { color: #000000; }
+
+/* app icons */
+#img { margin-right: 10px; }
