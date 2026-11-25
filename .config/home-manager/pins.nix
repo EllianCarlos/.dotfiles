@@ -15,13 +15,13 @@
   mcp-servers-nix = {
     owner = "natsukium";
     repo = "mcp-servers-nix";
-    rev = "47945d9392b28359ff15abc4837f669306afbdca"; # upstream HEAD -- repo
+    rev = "056517f2329b35db93b873b96f6c117d9fa2dce0"; # upstream HEAD -- repo
     # cuts no tags.
   };
   claude-code-nix = {
     owner = "sadjow";
     repo = "claude-code-nix";
-    rev = "2c0782ecf4d07e4395cb56b33555fa4eb30f6784"; # upstream HEAD (= floating "latest"/"v2" tags; past v2.1.319)
+    rev = "19faa670a1e75f6fb055ae401b5d3d792371e077"; # upstream HEAD (= v2.1.332)
   };
   agent-skills-nix = {
     owner = "Kyure-A";
@@ -32,12 +32,12 @@
   hermes-agent = {
     owner = "NousResearch";
     repo = "hermes-agent";
-    rev = "f97608f178d1ffeca59860195ab7da295f7c8e5f"; # v2026.9.24 -- latest tag
+    rev = "8fc0374447313e276f6b9a2764bfc750190c966a"; # v0.23.4 -- latest release (tag scheme moved from vYYYY.M.D to v0.x)
   };
   opencode-nixpkgs-pin = {
     owner = "NixOS";
     repo = "nixpkgs";
-    rev = "9266f07ab66c60f48ae19d8dda60536839ad7d1e"; # opencode (nixpkgs HEAD as of 2026-11-09)
+    rev = "7e2190e1ea8b278fd477806897279a33aff93026"; # opencode (nixpkgs HEAD as of 2026-11-25)
   };
   # zotero 10.0.4 (nixpkgs bae6f80, 2026-10-01) fails to build: its omni.ja
   # patch can't find AboutTranslations in ActorManagerParent.sys.mjs. Last
@@ -62,7 +62,7 @@
   loop-engineering = {
     owner = "cobusgreyling";
     repo = "loop-engineering";
-    rev = "260e575bf5fa6f0636ab3fdd7122b430f8b2d1f9"; # upstream HEAD -- this
+    rev = "a3dfedf3493265e439b9f935dc007293956c8ca6"; # upstream HEAD -- this
     # repo's tags (loop-worktree-vX, readiness-core-vX, vX) are per-subtool,
     # not one release line for the whole repo, so there's no single "latest
     # tag" to prefer over HEAD here; see project-pin-bump-prefer-tagged-release.
@@ -91,7 +91,7 @@
   wb-headset = {
     owner = "Henriklmao";
     repo = "waybar-headsetcontrol";
-    rev = "8e73f057d54a58486a7589b9cce5a91e5ea85c83"; # upstream HEAD, not the
+    rev = "2393c4aa39eaad3ee9e3c3e5262dc3e414ac6568"; # upstream HEAD, not the
     # v0.1.5 tag (977a1a8) -- still no release cut since; HEAD is where
     # "Add Cargo.lock" (what buildRustPackage's cargoLock.lockFile needs)
     # lives. See project-pin-bump-prefer-tagged-release for why tag is
@@ -100,7 +100,7 @@
   watermarks-remover = {
     owner = "guillaumemeyer";
     repo = "watermarks-remover";
-    rev = "321d93d2efd6a8b26915c5eb5193d9d1701e2c4b"; # v0.7.0 -- upstream HEAD
+    rev = "5a62be6338d2812372b1da440e55c82922f97d53"; # v0.7.0 -- upstream HEAD
     # (c5297e9e as of 2026-10-10) is further
     # commits past this tag with no new release cut yet; see
     # project-pin-bump-prefer-tagged-release.
@@ -108,13 +108,13 @@
   academic-research-skills = {
     owner = "Imbad0202";
     repo = "academic-research-skills";
-    rev = "36b22af2ff7b463e5f616f1d616a8f0cb7f43c35"; # v3.24.3 -- latest tag; upstream HEAD
+    rev = "23807f987024f2e038d12fd9e4e5d2a7cc228674"; # v3.24.4 -- latest tag; upstream HEAD
     # (6d938867 as of 2026-11-09) is past it; see project-pin-bump-prefer-tagged-release.
   };
   zen-browser = {
     owner = "0xc000022070";
     repo = "zen-browser-flake";
-    rev = "cb44a9fc1faa18c55dde38a8338f6d46fa2bc6de"; # HEAD -- upstream's
+    rev = "6c4d107744ba0760c5176a3993115b9842c19249"; # HEAD -- upstream's
     # tags are named "twilight-<hash>" per Zen Browser build, not per
     # flake release, so they track a different thing than this pin does.
     # HEAD is the flake's own moving pin to the latest Zen build.

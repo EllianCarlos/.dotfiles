@@ -7,7 +7,7 @@ let
   pin = (import ../pins.nix).wb-headset;
   src = pkgs.fetchFromGitHub {
     inherit (pin) owner repo rev;
-    hash = "sha256-Xx90aAsTn1GuTzqO2qUoy3JMUCWku1rzEHOlgtUFJYM=";
+    hash = "sha256-pYBl8di1XHB/pn+U6gPD/G8iKjr4I4//UBcgRYYX0Iw=";
   };
 in
 pkgs.rustPlatform.buildRustPackage {
@@ -25,6 +25,6 @@ pkgs.rustPlatform.buildRustPackage {
     homepage = "https://github.com/Henriklmao/waybar-headsetcontrol";
     license = lib.licenses.gpl3Only;
     platforms = lib.platforms.linux;
-    mainProgram = "wb-headset";
+    mainProgram = "headset-tui"; # upstream renamed the binary from wb-headset after the 4a92e6f pin
   };
 }

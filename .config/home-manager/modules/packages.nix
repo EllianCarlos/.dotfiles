@@ -112,9 +112,11 @@ in
 
       # --- Audio ---
       custom.wb-headset
+      pavucontrol # waybar right-click on volume/mic
 
       # --- Voice typing (push-to-talk toggle, bound to SUPER+SHIFT+V) ---
-      # Model lives on /mnt/nixdata (root disk is tight); fetched on first use.
+      # Model lives on /mnt/nixdata/Projects (user-owned; /mnt/nixdata is root-only 0755;
+      # root disk is tight); fetched on first use.
       wtype
       whisper-cpp
       (writeShellApplication {
@@ -122,7 +124,7 @@ in
         runtimeInputs = [ pipewire whisper-cpp wtype curl libnotify coreutils procps ];
         text = ''
           dir="''${XDG_RUNTIME_DIR:-/tmp}/voice-type"
-          model_dir="/mnt/nixdata/whisper"
+          model_dir="/mnt/nixdata/Projects/whisper"
           model="$model_dir/ggml-small.bin"
           mkdir -p "$dir"
 
