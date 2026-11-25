@@ -37,6 +37,7 @@ in
     ../../modules/services/tailscale.nix
     ../../modules/services/cloudflared.nix
     ../../modules/services/virtualisation.nix
+    ../../modules/services/home-server.nix
     ../../modules/services/ollama.nix
     ../../modules/services/laya.nix
   ];
