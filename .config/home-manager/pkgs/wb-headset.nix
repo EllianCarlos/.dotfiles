@@ -7,7 +7,7 @@ let
   pin = (import ../pins.nix).wb-headset;
   src = pkgs.fetchFromGitHub {
     inherit (pin) owner repo rev;
-    hash = "sha256-pYBl8di1XHB/pn+U6gPD/G8iKjr4I4//UBcgRYYX0Iw=";
+    hash = "sha256-k0Oc7AfWTVEXtCKCI+egzumMgd2V+vDxj4f+q2qg8R8=";
   };
 in
 pkgs.rustPlatform.buildRustPackage {

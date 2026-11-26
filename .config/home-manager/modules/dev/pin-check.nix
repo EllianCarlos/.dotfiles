@@ -76,6 +76,7 @@ chars) stating what you changed and whether it built cleanly."
         set -m
         (cd "$repo_dir" && exec timeout 25m claude -p "$prompt" \
           --permission-mode acceptEdits \
+          --settings '{"disableAllHooks":true}' \
           --allowedTools "Read Write Edit Grep Glob Bash(git ls-remote:*) Bash(git clone:*) Bash(git log:*) Bash(git status:*) Bash(git diff:*) Bash(git checkout:*) Bash(nix-instantiate:*) Bash(nix-build:*) Bash(nix eval:*) Bash(nix search:*) Bash(jq:*) Bash(cat:*) Bash(ls:*) Bash(mkdir:*) Bash(rm:*)" \
           --disallowedTools "Bash(sudo:*) Bash(nixos-rebuild:*) Bash(git commit:*) Bash(git push:*) Bash(git add:*) Bash(git reset:*) Bash(git clean:*)" \
           --output-format text > "$out_file" 2>&1) &
@@ -88,6 +89,12 @@ chars) stating what you changed and whether it built cleanly."
         set +m
 
         summary=$(grep -m1 '^SUMMARY:' "$out_file" || true)
+        # A missing SUMMARY line alone is not a failure: if claude exited
+        # cleanly and left edits in pins.nix, the draft exists.
+        if [ -z "$summary" ] && [ "$claude_exit" -eq 0 ] \
+           && ! git -C "$repo_dir" diff --quiet -- .config/home-manager/pins.nix; then
+          summary="SUMMARY: pins.nix edited (no summary line from claude; see $out_file)"
+        fi
         if [ "$claude_exit" -ne 0 ] || [ -z "$summary" ]; then
           notify-send --urgency=critical "Nix pins: auto-fix failed" \
             "check-nix-pins tried to draft a fix and hit an error (exit $claude_exit). See $out_file."
