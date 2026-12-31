@@ -52,6 +52,47 @@ end)
 
 -- --- Session recovery (resurrect.wezterm) ------------------------------------
 
+-- `wezterm` only joins the running GUI when the versions match, so after an
+-- update every launch is a new process that fires gui-startup. This marker
+-- holds the pid of the one process that owns the saved session. It lives in
+-- the runtime dir, so it is gone after a reboot.
+local session_marker = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/wezterm-session-owner"
+
+local function session_owner()
+  local file = io.open(session_marker, "r")
+  if not file then
+    return nil
+  end
+  local pid = file:read("*line")
+  file:close()
+  return pid or ""
+end
+
+-- True if this process owns the saved session, taking over from a dead owner.
+local function claim_session()
+  local me = tostring(wezterm.procinfo.pid())
+  local owner = session_owner()
+  if owner == me then
+    return true
+  end
+  if owner and owner ~= "" then
+    local comm = io.open("/proc/" .. owner .. "/comm", "r")
+    if comm then
+      local name = comm:read("*line") or ""
+      comm:close()
+      if name:find("wezterm", 1, true) then
+        return false
+      end
+    end
+  end
+  local file = io.open(session_marker, "w")
+  if file then
+    file:write(me, "\n")
+    file:close()
+  end
+  return true
+end
+
 local ok_paths, nix_paths = pcall(require, "nix-paths")
 
 local resurrect = nil
@@ -76,14 +117,18 @@ if ok_paths and nix_paths.resurrect then
     wezterm.home_dir .. "/.local/state/wezterm/resurrect/"
   )
 
-  resurrect.state_manager.periodic_save({
-    interval_seconds = 300,
-    save_workspaces = true,
-  })
-
-  wezterm.on("resurrect.state_manager.periodic_save.finished", function()
-    resurrect.state_manager.write_current_state(wezterm.mux.get_active_workspace(), "workspace")
-  end)
+  -- Not resurrect's own periodic_save: that runs in every process, so a second
+  -- one would overwrite the owner's session.
+  local function save_periodically()
+    wezterm.time.call_after(300, function()
+      if claim_session() then
+        resurrect.state_manager.save_state(resurrect.workspace_state.get_workspace_state())
+        resurrect.state_manager.write_current_state(wezterm.mux.get_active_workspace(), "workspace")
+      end
+      save_periodically()
+    end)
+  end
+  save_periodically()
 
   wezterm.on("resurrect.error", function(err)
     wezterm.log_error("resurrect: " .. tostring(err))
@@ -98,8 +143,12 @@ wezterm.on("gui-startup", function(cmd)
     return
   end
 
+  -- Restore only in the first terminal since boot; later ones start fresh.
+  local first_since_boot = session_owner() == nil
+  claim_session()
+
   local restored = false
-  if resurrect then
+  if resurrect and first_since_boot then
     restored = resurrect.state_manager.resurrect_on_gui_startup()
   end
   if not restored then
