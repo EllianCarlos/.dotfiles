@@ -39,6 +39,16 @@
           }
         }
       }
+      # The G535 must be allowed to suspend: a stream of silence stops it
+      # from powering itself off and drains the battery. Later rules win.
+      {
+        matches = [ { node.name = "~alsa_output.usb-Logitech_G535.*" } ]
+        actions = {
+          update-props = {
+            session.suspend-timeout-seconds = 5
+          }
+        }
+      }
     ]
   '';
   services.pulseaudio.enable = lib.mkForce false;

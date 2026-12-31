@@ -1,12 +1,20 @@
 { pkgs, ... }:
 
+let
+  # ollama-vulkan 0.40.26 does not build in nixpkgs: llama.cpp tries to download
+  # shaderc, and the sandbox has no network. Held at 0.40.22 until that is fixed;
+  # then drop this and use pkgs.ollama-vulkan again.
+  ollamaPkgs = import (
+    builtins.fetchTarball "https://github.com/NixOS/nixpkgs/archive/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6.tar.gz"
+  ) { inherit (pkgs.stdenv.hostPlatform) system; };
+in
 {
   # Radeon RX 6600 uses the Vulkan backend (confirmed via `llmfit doctor`).
   # ollama-rocm is not needed: RX 6600 (gfx1032) is not officially ROCm-supported,
   # and ollama-vulkan is ~20x smaller on disk.
   services.ollama = {
     enable = true;
-    package = pkgs.ollama-vulkan;
+    package = ollamaPkgs.ollama-vulkan;
 
     # Static user so the model directory has stable, predictable ownership.
     # Models live on the second sda partition (/mnt/nixdata), not on the

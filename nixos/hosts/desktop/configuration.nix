@@ -136,6 +136,7 @@ in
 
   # Flip to false once VM tooling lives in per-project flakes.
   custom.vms.enable = true;
+  custom.docker.enable = true;
 
   # System Upgrade
   system.autoUpgrade.enable = true;
@@ -149,10 +150,10 @@ in
     localNetworkGameTransfers.openFirewall = true;
   };
 
-  # --- Build parallelism (12 cores, 15 GiB RAM) ---
+  # --- Build parallelism (12 cores, 31 GiB RAM) ---
   nix.settings = {
     max-jobs = 4;
-    cores = 3;
+    cores = 6;
   };
 
   # --- Build memory cap ---
