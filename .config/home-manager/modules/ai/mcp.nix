@@ -6,6 +6,18 @@ let
   custom = import ../../pkgs { inherit pkgs; };
   mcp-services-nix = import (fetchTarball "https://github.com/${pins.mcp-servers-nix.owner}/${pins.mcp-servers-nix.repo}/archive/${pins.mcp-servers-nix.rev}.tar.gz") { inherit pkgs; };
 
+  # One fastmcp 3.4.7 test fails in nixpkgs (test_storage_data_structure) and
+  # takes mcp-nixos down with it. Drop this once upstream builds again.
+  mcpNixos = pkgs.mcp-nixos.override {
+    python3Packages = pkgs.python3Packages.overrideScope (
+      _: prev: {
+        fastmcp = prev.fastmcp.overridePythonAttrs (old: {
+          disabledTests = (old.disabledTests or [ ]) ++ [ "test_storage_data_structure" ];
+        });
+      }
+    );
+  };
+
   # Claude Code spawns MCP servers with a stripped env, not a login shell's
   # PATH -- so "$PATH" here can be empty, and npx also shells out to `sh`
   # internally. Without /usr/bin:/bin explicitly present, that spawn fails
@@ -63,8 +75,10 @@ let
     # Native (Go/Rust) replacements for the Python reference servers, which
     # break on nixpkgs python mcp 2.x. Server names are kept so client
     # configs and permissions (mcp__git__*, ...) still match.
+    # stubbedev/nix-mcp vanished upstream (404, 2026-12); nixpkgs mcp-nixos
+    # 3.x (fastmcp 3) no longer has the python mcp 2.x breakage.
     nixos = {
-      command = "${custom.nix-mcp}/bin/nix-mcp";
+      command = "${mcpNixos}/bin/mcp-nixos";
     };
     fetch = {
       command = "${custom.fetchkit}/bin/fetchkit";

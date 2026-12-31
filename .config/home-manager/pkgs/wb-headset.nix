@@ -7,18 +7,22 @@ let
   pin = (import ../pins.nix).wb-headset;
   src = pkgs.fetchFromGitHub {
     inherit (pin) owner repo rev;
-    hash = "sha256-k0Oc7AfWTVEXtCKCI+egzumMgd2V+vDxj4f+q2qg8R8=";
+    hash = "sha256-LbEq4DHMy1TUOjHDTApbgt0wAH+aFI9DKdoRe+mKqMQ=";
   };
 in
 pkgs.rustPlatform.buildRustPackage {
   pname = "wb-headset";
-  version = "0.1.5";
+  version = "0.2.0";
   inherit src;
 
   # Cargo.lock is committed upstream (as of the pinned rev -- see pins.nix),
   # so the vendored dependency set is reproduced straight from it; no
   # separate cargoHash to maintain.
   cargoLock.lockFile = "${src}/Cargo.lock";
+
+  # Upstream's CLI tests run a fake headsetcontrol that calls `cat` from
+  # /usr/bin:/bin, which don't exist in the Nix sandbox.
+  doCheck = false;
 
   meta = {
     description = "Waybar module + TUI for headset battery/sidetone via HeadsetControl";

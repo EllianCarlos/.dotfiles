@@ -15,29 +15,30 @@
   mcp-servers-nix = {
     owner = "natsukium";
     repo = "mcp-servers-nix";
-    rev = "056517f2329b35db93b873b96f6c117d9fa2dce0"; # upstream HEAD -- repo
+    rev = "375174948a4e839e6b6cf9e8ac3c0afb99bbd921"; # upstream HEAD -- repo
     # cuts no tags.
   };
   claude-code-nix = {
     owner = "sadjow";
     repo = "claude-code-nix";
-    rev = "19faa670a1e75f6fb055ae401b5d3d792371e077"; # upstream HEAD (= v2.1.332)
+    rev = "5b23ed7550e2d6bcb9eeac9d982f8a31a76b715c"; # upstream HEAD (= latest tag)
   };
   agent-skills-nix = {
     owner = "Kyure-A";
     repo = "agent-skills-nix";
-    rev = "93a02cb60eda167de8c5baa085e4a2bcfc71b885"; # upstream HEAD -- repo
+    rev = "6286dc27cb0dc3eb8eb3eea50d750efd54bdfc07"; # upstream HEAD -- repo
     # cuts no tags.
   };
   hermes-agent = {
     owner = "NousResearch";
     repo = "hermes-agent";
-    rev = "8fc0374447313e276f6b9a2764bfc750190c966a"; # v0.23.4 -- latest release (tag scheme moved from vYYYY.M.D to v0.x)
+    rev = "a892beb8c6cd46b828145f73bc1285ed9da787e2"; # upstream HEAD as of 2026-12-29, past
+    # release v0.23.6 (tag scheme moved from vYYYY.M.D to v0.x)
   };
   opencode-nixpkgs-pin = {
     owner = "NixOS";
     repo = "nixpkgs";
-    rev = "7e2190e1ea8b278fd477806897279a33aff93026"; # opencode (nixpkgs HEAD as of 2026-11-25)
+    rev = "31b8000bf598754cc6933a4637efa34e720e7bd6"; # opencode (nixpkgs HEAD as of 2026-12-29)
   };
   # zotero 10.0.4 (nixpkgs bae6f80, 2026-10-01) fails to build: its omni.ja
   # patch can't find AboutTranslations in ActorManagerParent.sys.mjs. Last
@@ -62,26 +63,26 @@
   loop-engineering = {
     owner = "cobusgreyling";
     repo = "loop-engineering";
-    rev = "a3dfedf3493265e439b9f935dc007293956c8ca6"; # upstream HEAD -- this
+    rev = "69679435d2be7944225de9ec1061d30952b8a3c5"; # upstream HEAD -- this
     # repo's tags (loop-worktree-vX, readiness-core-vX, vX) are per-subtool,
     # not one release line for the whole repo, so there's no single "latest
     # tag" to prefer over HEAD here; see project-pin-bump-prefer-tagged-release.
   };
-  superpowers = {
-    owner = "obra";
-    repo = "superpowers";
-    rev = "22f0b463e7a5e579904dd6211a520321035526f7"; # v7.0.2 -- latest tag (= upstream HEAD)
-  };
   mattpocock-skills = {
     owner = "mattpocock";
     repo = "skills";
-    rev = "d1478fcb140db0b93c0c8df17bcfd311844749d0"; # v1.3.2 -- latest tag; upstream HEAD is past it
+    rev = "558baad362af1352fb24c7998d758ba15ed8d581"; # upstream HEAD, past latest tag v1.3.2
   };
   mattpocock-skills-personal = {
     owner = "mattpocock";
     repo = "skills";
     rev = "ed37663cc5fbef691ddfecd080dff42f7e7e350d";
     frozen = true;
+  };
+  cursor-pstack = {
+    owner = "cursor";
+    repo = "plugins";
+    rev = "af458a9b16b38f5777f6961c27cd628910380dfa"; # upstream HEAD (no tags checked)
   };
   resurrect-wezterm = {
     owner = "MLFlexer";
@@ -91,30 +92,28 @@
   wb-headset = {
     owner = "Henriklmao";
     repo = "waybar-headsetcontrol";
-    rev = "2393c4aa39eaad3ee9e3c3e5262dc3e414ac6568"; # upstream HEAD, not the
-    # v0.1.5 tag (977a1a8) -- still no release cut since; HEAD is where
-    # "Add Cargo.lock" (what buildRustPackage's cargoLock.lockFile needs)
-    # lives. See project-pin-bump-prefer-tagged-release for why tag is
-    # normally preferred -- this is the documented exception.
+    rev = "f04262324c52cc0fde00df8a934a8bb2b34cfc24"; # upstream HEAD
+    # (latest tag is v1.2.0). Changing
+    # this also requires updating `hash` in pkgs/wb-headset.nix. See
+    # project-pin-bump-prefer-tagged-release for why tag is normally preferred.
   };
   watermarks-remover = {
     owner = "guillaumemeyer";
     repo = "watermarks-remover";
-    rev = "5a62be6338d2812372b1da440e55c82922f97d53"; # v0.7.0 -- upstream HEAD
-    # (c5297e9e as of 2026-10-10) is further
-    # commits past this tag with no new release cut yet; see
-    # project-pin-bump-prefer-tagged-release.
+    rev = "3f8e3e6148dd24a543c9b855c75df88cb3c82b9b"; # upstream HEAD, past
+    # latest tag v0.7.0 (321d93d); no newer release.
+    # See project-pin-bump-prefer-tagged-release.
   };
   academic-research-skills = {
     owner = "Imbad0202";
     repo = "academic-research-skills";
-    rev = "23807f987024f2e038d12fd9e4e5d2a7cc228674"; # v3.24.4 -- latest tag; upstream HEAD
-    # (6d938867 as of 2026-11-09) is past it; see project-pin-bump-prefer-tagged-release.
+    rev = "d6dd43153fb7540e4b141083332ab8de115af928"; # upstream HEAD, past latest
+    # tag v3.24.7 (8fe2f06). See project-pin-bump-prefer-tagged-release.
   };
   zen-browser = {
     owner = "0xc000022070";
     repo = "zen-browser-flake";
-    rev = "6c4d107744ba0760c5176a3993115b9842c19249"; # HEAD -- upstream's
+    rev = "9239ea01dc0f5a652df6a1e3119df34112a11c63"; # HEAD -- upstream's
     # tags are named "twilight-<hash>" per Zen Browser build, not per
     # flake release, so they track a different thing than this pin does.
     # HEAD is the flake's own moving pin to the latest Zen build.

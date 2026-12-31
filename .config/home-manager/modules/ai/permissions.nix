@@ -42,6 +42,8 @@
     "Bash(run_in_backgroun:true)"
 
     "Bash(mnemon recall *)"
+    "Bash(mnemon remember *)"
+    "Bash(engram save *)"
     "Read"
 
     # --- Built-in tools ---

@@ -22,6 +22,9 @@
       color body brightwhite default "^(diff|---|\\+\\+\\+|@@).*"
       color body green default "^\\+.*"
       color body red default "^-.*"
+
+      # Toggle headers on, pipe raw message to nvim (read-only), then restore headers
+      macro pager V "<enter-command>set pipe_decode=no<enter><pipe-message>nvim -R -<enter><enter-command>set pipe_decode=yes<enter>" "Open raw message in Neovim"
     '';
   };
 

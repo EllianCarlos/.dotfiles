@@ -27,11 +27,13 @@ in
     ./modules/desktop/input-method.nix
 
     ./modules/hardware/g535-audio.nix
+    ./modules/hardware/midi.nix
     ./modules/dev/pin-check.nix
     ./modules/dev/pc-price-check.nix
 
     ./modules/ai/claude-code.nix
     ./modules/ai/antigravity.nix
+    ./modules/ai/codex.nix
     ./modules/ai/herdr.nix
     ./modules/ai/shunt.nix
     ./modules/ai/hermes.nix

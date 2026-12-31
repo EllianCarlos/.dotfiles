@@ -34,14 +34,7 @@
       trash-cli
       diffutils
       ghostscript
-      # nixpkgs' cargo-setup-hook exports AWS_LC_SYS_USE_SYSTEM=1 but
-      # tectonic-unwrapped 0.17.0 doesn't list aws-lc, so aws-lc-sys panics.
-      # Drop this override once nixpkgs adds aws-lc to its buildInputs.
-      (tectonic.override {
-        tectonic-unwrapped = tectonic-unwrapped.overrideAttrs (old: {
-          buildInputs = old.buildInputs ++ [ aws-lc ];
-        });
-      })
+      tectonic
 
       lua-language-server
       stylua
