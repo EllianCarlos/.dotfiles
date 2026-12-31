@@ -25,6 +25,9 @@
       # Quick garbage collection
       gc = "nix-collect-garbage -d && sudo nix-collect-garbage -d";
 
+      # Rebuild only the `piano` command from midi.nix and restart the synth.
+      piano-update = "nix-build -E 'let pkgs = import <nixpkgs> {}; in builtins.head (import ~/Projects/.dotfiles/.config/home-manager/modules/hardware/midi.nix { inherit pkgs; }).home.packages' --out-link ~/.cache/piano-dev && ~/.cache/piano-dev/bin/piano stop && ~/.cache/piano-dev/bin/piano start";
+
       # --- System history (atop) --------------------------------------------
       # atopsar summaries read today's log automatically.
       atop-mem = "atopsar -m"; # memory + swap over time
@@ -98,11 +101,28 @@
       ${pkgs.gnupg}/bin/gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1
 
       # --- Antigravity CLI (agy): API-key auth, no interactive login -------
-      export GEMINI_API_KEY="$(${pkgs.pass}/bin/pass show gemini 2>/dev/null)"
-      # opencode's Google provider (ai-sdk) reads a different variable name
-      # for the same key -- without this, opencode's google/* models fail
-      # with AI_LoadAPIKeyError even though agy authenticates fine.
-      export GOOGLE_GENERATIVE_AI_API_KEY="$GEMINI_API_KEY"
+      #
+      # Loaded lazily, on first use of a tool that needs it, NOT at shell
+      # startup: `pass show` decrypts through gpg-agent, and after a reboot
+      # the agent is cold so pinentry-curses prompts for the passphrase.
+      # Doing that inside zshrc (under p10k instant prompt, in every new
+      # wezterm pane/herdr/neomutt child shell) leaves the shell hung on an
+      # invisible prompt.
+      # No leading underscore: Claude Code's shell snapshot drops such functions.
+      load-gemini-key() {
+        [[ -n "$GEMINI_API_KEY" ]] && return 0
+        export GEMINI_API_KEY="$(${pkgs.pass}/bin/pass show gemini 2>/dev/null)"
+        # opencode's Google provider (ai-sdk) reads a different variable name
+        # for the same key -- without this, opencode's google/* models fail
+        # with AI_LoadAPIKeyError even though agy authenticates fine.
+        export GOOGLE_GENERATIVE_AI_API_KEY="$GEMINI_API_KEY"
+      }
+      # claude is wrapped too: its hooks/subagents (agy-shunt, bulk-read)
+      # inherit the key from the shell that launched it.
+      for _cmd in agy opencode claude bulk-read code-write; do
+        eval "$_cmd() { load-gemini-key; command $_cmd \"\$@\"; }"
+      done
+      unset _cmd
 
       # Reports the token-cost proxy logged by the mnemon/engram Claude Code
       # hooks (user_prompt.sh, stop.sh, mem_metrics.sh -- see

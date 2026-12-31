@@ -54,7 +54,7 @@ The ONLY exceptions -- read the file yourself, in full, otherwise delegate:
 
 This is the same routing model applied across opencode and Hermes in this
 dotfiles repo (see files/opencode/AGENTS.md, files/hermes/SOUL.md) -- all three
-harnesses land on google/gemini-3.6-flash as the cheap delegate; Claude Code
+harnesses land on a cheap Gemini model as the delegate; Claude Code
 just reaches it via a subprocess (`agy`) instead of native cross-provider
 subagents.
 
@@ -65,21 +65,15 @@ Don't fight it -- don't re-read in ≤350-line slices to reconstruct a big
 file; that defeats the point. The same gate protects `cat`/`head`/`tail`
 dumps on Bash.
 
-## Fallback chain (when the cheap delegate hits its TPM ceiling)
+## Fallback chain (when the cheap delegate fails)
 
-Gemini models have per-day peak-TPM limits that differ per model tier. The
-delegation path is ordered by TPM economics:
-
-1. `gemini-flash-latest` -- highest peak TPM, serves bulk extraction
-2. `gemini-3.8-flash` -> 3. `gemini-3.6-flash` -- mid chain
-4. `gemini-3.1-flash-live-preview` -- low-TPM (~65k) floor; only ever sees
-   the small extract question, never the file
-5. Terminal fallback -- the reader subagent reads the file itself on Haiku
-   in ≤350-line slices (only when the whole chain is exhausted)
-
-For Claude Code this walk is automatic: `reader` calls `agy-shunt`, which
-retries down the chain on quota/rate-limit errors. Never hand-retry `agy`
-with a different --model.
+`bulk-read` walks this chain by itself: the Gemini models in `ai.shunt.chain`
+(modules/ai/shunt.nix, through `agy`), then free opencode and openrouter
+models, then Haiku, then local models. The `reader` subagent uses only the
+Gemini part and otherwise reads the file itself in ≤350-line slices. Never
+hand-retry `agy` with a different --model. If `bulk-read` prints "agy chain
+failed" with an unknown-model error, tell the user: the names in
+`ai.shunt.chain` need updating from `agy models`.
 
 ## Memory saves (mnemon / engram)
 
@@ -92,3 +86,9 @@ anything it needs from big files via the same shunt chain, runs the
 `mnemon remember` / `engram save` CLI itself, and reports store + IDs.
 Never compose a save in the main session, and never feed a big raw file
 into the main context just to write a memory.
+
+## Cloudflare
+
+For Cloudflare work, use the `cf` CLI (Cloudflare's own CLI) unless the
+project has a Wrangler configuration file (`wrangler.toml`, `wrangler.json`
+or `wrangler.jsonc`); then use Wrangler.

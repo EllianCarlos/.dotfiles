@@ -13,6 +13,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 MAX_BYTES = 600_000
@@ -119,18 +120,27 @@ def run_cmd_leg(conf_key, system, prompt):
 
 
 def run_agy(agy, system, question, paths):
-    """Gemini through the agy fallback chain. agy reads the files itself, in its sandbox."""
-    root = os.path.commonpath([os.path.dirname(os.path.abspath(p)) for p in paths])
-    listing = "\n".join(os.path.abspath(p) for p in paths)
-    prompt = f"{system}\n\nFILES:\n{listing}\n\n{question}"
+    """Gemini through the agy fallback chain. agy reads the files itself, in its sandbox.
+
+    It gets line-numbered copies: on raw files the models guess the numbers and
+    cite lines that are off by several."""
     start = time.time()
-    try:
-        proc = subprocess.run([agy, prompt, "--add-dir", root, "--sandbox", "--dangerously-skip-permissions"],
-                              capture_output=True, text=True, timeout=TIMEOUT)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
+    with tempfile.TemporaryDirectory(prefix="shunt-") as root:
+        listing = []
+        for i, p in enumerate(paths):
+            copy = os.path.join(root, f"{i}-{os.path.basename(p)}")
+            with open(p, encoding="utf-8", errors="replace") as src, open(copy, "w") as dst:
+                dst.writelines(f"{n}\t{line}\n" for n, line in enumerate(src.read().splitlines(), 1))
+            listing.append(f"{copy} (cite as {p})")
+        prompt = (f"{system}\n\nFILES (numbered copies; cite the original path as plain text, not a link):\n"
+                  + "\n".join(listing) + f"\n\n{question}")
+        try:
+            proc = subprocess.run([agy, prompt, "--add-dir", root, "--sandbox", "--dangerously-skip-permissions"],
+                                  capture_output=True, text=True, timeout=TIMEOUT)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
     if proc.returncode != 0 or not proc.stdout.strip():
-        print(f"shunt: agy chain failed, falling back to claude: {proc.stderr.strip()[-200:]}", file=sys.stderr)
+        print(f"shunt: agy chain failed, falling through: {proc.stderr.strip()[:300]}", file=sys.stderr)
         return None
     print(f"shunt: worker=agy {time.time() - start:.1f}s", file=sys.stderr)
     return proc.stdout
@@ -154,9 +164,9 @@ def run_worker(system, prompt, question=None, paths=None):
         print(f"shunt: worker={custom!r} {time.time() - start:.1f}s", file=sys.stderr)
         return proc.stdout
     # Free tiers before paid haiku, per modules/ai/shunt.nix: opencode
-    # glm-free -> opencode deepseek-free -> openrouter nemotron-free. Each
+    # deepseek-free -> openrouter nemotron-free. Each
     # leg reads the corpus inline on stdin and falls through on failure.
-    for key in ("SHUNT_OPENCODE_GLM_CMD", "SHUNT_OPENCODE_DEEPSEEK_CMD", "SHUNT_OPENROUTER_CMD"):
+    for key in ("SHUNT_OPENCODE_DEEPSEEK_CMD", "SHUNT_OPENROUTER_CMD"):
         answer = run_cmd_leg(key, system, prompt)
         if answer is not None:
             return answer

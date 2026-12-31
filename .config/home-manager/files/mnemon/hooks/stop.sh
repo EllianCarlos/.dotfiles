@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# mnemon Stop hook -- BLOCKING CAPTURE GATE.
+# mnemon Stop hook -- CAPTURE REMINDER.
 #
-# Claude Code ignores stdout reminders (audit 2026-08-15: 7 recalls, 0
-# remembers in a day), but it CANNOT ignore a Stop hook that exits 2 -- that
-# blocks the stop and feeds stderr back as a directive the model must act on.
-# So this hook forces the store decision exactly once per turn.
+# Plain stdout reminders get ignored (audit 2026-08-15: 7 recalls, 0 remembers
+# in a day). hookSpecificOutput.additionalContext makes Claude continue and act
+# on the text, and unlike exit 2 it is not reported as a hook error.
 #
-# Loop-safe: Claude sets stop_hook_active=true on the re-entry after we block,
-# and we exit 0 then. We also exit 0 when a memory write already happened this
-# turn, or when jq is unavailable (we cannot read the guard flag, so we must
-# never block -- an unguarded exit 2 would loop forever).
+# Fires at most once per user message. Silent when stop_hook_active is set,
+# when this turn already saved a memory, when the turn was started by a
+# background-task notification, or when jq is missing.
 set -uo pipefail
 
 INPUT="$(cat)"
@@ -34,31 +32,44 @@ if [ "$STOP_ACTIVE" = "true" ]; then
   exit 0
 fi
 
-# If a memory write (or a delegation to it, or its hand-back) already landed
-# in the recent transcript tail, capture is done for this turn and any turn
-# still covered by that tail -- don't nag or re-block on follow-on turns
-# (task-notifications, short acks) that are just about that same save. The
-# short "nts" sentinel satisfies the gate too: the instructions below tell
-# the model it may decline and stop, so the decline itself must be an
-# accepted exit path, not just a store call -- otherwise a turn with
-# genuinely nothing to store can never clear the gate and re-blocks forever.
+# Look only at this turn: everything after the last thing that started one.
+# Match real tool calls, not words -- the memory instructions themselves
+# mention "mnemon remember" and "mem_save", so a text grep always matches.
 TRANSCRIPT="$(printf '%s' "$INPUT" | jq -r '.transcript_path // empty' 2>/dev/null)"
+VERDICT=ask
 if [ -n "$TRANSCRIPT" ] && [ -f "$TRANSCRIPT" ]; then
-  if tail -n 300 "$TRANSCRIPT" 2>/dev/null | grep -qiE 'mnemon remember|mem_save|memory-scribe|saved to (engram|mnemon)|engram #[0-9]|store: *engram|nothing (new |genuinely )?(worth storing|to store)|\bnts\b'; then
-    log_metric "mnemon:gate_pass_saved" 0
-    exit 0
-  fi
+  VERDICT="$(tail -n 2000 "$TRANSCRIPT" 2>/dev/null | jq -Rrn '
+    def turn_start: .type == "user" and (.isSidechain | not)
+      and ((.isMeta | not) or .origin.kind == "peer")
+      and (.message.content | type == "string"
+           or (type == "array" and all(.[]; .type != "tool_result")));
+    def saves: .type == "assistant" and (.isSidechain | not)
+      and any(.message.content[]? | select(.type == "tool_use");
+        (.name | test("mem_save$|mem_update$|mem_session_summary$"))
+        or (.name == "Agent" and .input.subagent_type == "memory-scribe")
+        or (.name == "Bash" and ((.input.command // "")
+            | test("(^|[;&|\n] *)(mnemon remember|engram save)"))));
+    reduce (inputs | fromjson? | objects) as $e ({auto: false, saved: false};
+      if ($e | turn_start) then
+        {auto: ($e.origin.kind == "task-notification" or $e.origin.kind == "peer"), saved: false}
+      elif ($e | saves) then .saved = true
+      else . end)
+    | if .saved then "saved" elif .auto then "auto" else "ask" end
+  ' 2>/dev/null)"
 fi
+case "$VERDICT" in
+  saved | auto)
+    log_metric "mnemon:gate_pass_$VERDICT" 0
+    exit 0
+    ;;
+esac
 
-# Block once and make the model decide, explicitly, before it may stop.
-GATE_MSG='[mnemon] STOP GATE -- evaluate the memory decision tree before ending this turn:
+GATE_MSG='[mnemon] Before ending this turn, decide whether it produced something worth remembering:
   - Durable USER / cross-project fact, preference, decision, or correction
-    -> store with the mnemon remember sub-agent (global memory).
+    -> mnemon (global memory), through the memory-scribe sub-agent.
   - Fact, bugfix, or decision scoped to THIS repo/codebase
-    -> store with engram mem_save (project memory).
-If genuinely nothing is worth storing, reply with exactly: nts
-Do not stop silently.'
-echo "$GATE_MSG" >&2
+    -> engram (project memory), through the memory-scribe sub-agent.
+If nothing is worth storing, reply with exactly: nts'
 log_metric "mnemon:gate_block" "${#GATE_MSG}"
-exit 2
-
+jq -n --arg m "$GATE_MSG" \
+  '{hookSpecificOutput: {hookEventName: "Stop", additionalContext: $m}}'

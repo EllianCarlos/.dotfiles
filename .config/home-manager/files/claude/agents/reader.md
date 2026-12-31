@@ -16,11 +16,8 @@ Primary path -- read via Gemini through `agy-shunt`, not directly:
 3. Relay the output, trimmed to what the caller's stated goal actually
    needs -- don't paste it back verbatim if it's noisy.
 
-`agy-shunt` walks the shunt fallback chain for you (gemini-flash-latest ->
-gemini-3.8-flash -> gemini-3.6-flash -> gemini-3.1-flash-live-preview,
-ordered by peak-TPM budget: flash-latest serves bulk extraction, the
-live-preview tier is the ~65k-TPM floor that only ever sees your small
-extract question, never the file). Quota/rate-limit failures are retried
+`agy-shunt` walks the Gemini models in `ai.shunt.chain`
+(modules/ai/shunt.nix) for you. Quota/rate-limit failures are retried
 down the chain automatically -- do not retry `agy` by hand with a
 different --model.
 

@@ -71,9 +71,9 @@ Facts scoped to the current repo/codebase → engram `mem_save` instead. The Sto
 hook is a blocking gate: at end of turn it forces this evaluation, so make the
 store decision deliberately rather than skipping it.
 **What to store**: both conclusions AND context. Prefer storing a little too much over missing something useful.
-**How to store**: delegate to a Task sub-agent (`subagent_type="general-purpose"`, `model="sonnet"`).
+**How to store**: delegate to the `memory-scribe` sub-agent (`subagent_type="memory-scribe"`).
 Only provide what to store — content, category, importance, entities, and create/update intent.
-The sub-agent will read the mnemon skill and execute the correct commands itself.
+The sub-agent composes the save and runs the CLI itself.
 
 Do NOT: write CLI commands or workflow steps in the sub-agent prompt (the sub-agent has access to the skill docs and will use the correct flags).
 Do NOT run memory writes in the main conversation, or remember operational/public/git-tracked/transient info.

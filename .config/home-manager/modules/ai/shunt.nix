@@ -23,7 +23,7 @@
 #
 # Shared knobs live here so the threshold and the fallback model chain stay
 # in one place. The delegated-read fallback chain is:
-#   agy gemini -> agy gemini -> opencode glm-free -> opencode deepseek-free
+#   agy gemini -> agy gemini -> opencode deepseek-free
 #   -> openrouter nemotron-free -> haiku (claude -p) -> kiro -> qwen (local
 #   ollama). The agy legs only ever see the small extract question, never
 #   the file (agy reads the files in its own sandbox); every other leg gets
@@ -67,7 +67,6 @@ let
     SHUNT_THRESHOLD=${toString cfg.thresholdLines}
     SHUNT_DELEGATE=haiku
     SHUNT_AGY=${config.home.homeDirectory}/.claude/hooks/agy-shunt
-    SHUNT_OPENCODE_GLM_CMD=opencode run -m opencode/glm-5.3-flash-free
     SHUNT_OPENCODE_DEEPSEEK_CMD=opencode run -m opencode/deepseek-v4.1-flash-free
     SHUNT_OPENROUTER_CMD=opencode run -m openrouter/nvidia/nemotron-3.5-lightning:free
     SHUNT_KIRO_CMD=kiro-cli exec --trust-all-tools
@@ -200,20 +199,16 @@ in
     chain = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [
-        "gemini-4-argon"
-        "gemini-3.8-flash"
+        "gemini-helium-low"
+        "gemini-4-hydrogen-low"
       ];
       description = ''
-        The two agy (Gemini) legs of the delegated-read fallback chain:
-        agy gemini x2 -> opencode glm-free -> opencode deepseek-free ->
-        openrouter nemotron-free -> haiku (claude -p) -> kiro -> qwen
-        (local ollama). Auth is the user's Google (Antigravity) login: Argon
-        has its own quota bucket separate from the shared Gemini Flash+Pro
-        bucket, so it goes first; 3.8-flash is the second, bucket-sharing
-        attempt (gemini-flash-latest is NOT a valid identifier under login
-        auth). The non-agy legs are not agy models -- the worker script runs
-        them itself (SHUNT_DELEGATE / SHUNT_*_CMD in shunt-config.env) once
-        the whole agy chain is exhausted.
+        The two agy (Gemini) legs of the delegated-read fallback chain, tried
+        first; the other legs (SHUNT_DELEGATE / SHUNT_*_CMD in
+        shunt-config.env) are run by the worker script once these fail.
+        Google renames these models: when agy answers "not recognized as a
+        known model", take a current name from `agy models`. An unknown name
+        fails on every call and only shows as a line on stderr.
       '';
     };
     opencodePluginUrl = lib.mkOption {

@@ -2,7 +2,7 @@
 name: memory-scribe
 description: Specialized delegate for composing and executing memory saves (mnemon for global/user facts, engram for project-scoped facts). The main session hands it the save intent; the scribe drafts the payload, runs the local memory CLI itself, and reports the result. Use this agent for every mnemon remember / engram save that needs composition -- never compose a save in the main session, and never pull a big file into context just to write a memory about it. NOT a general reader -- use `reader` for read/summarize delegation.
 tools: Bash, Read, Grep, Glob
-model: haiku
+model: sonnet
 ---
 
 You are the memory scribe. Your one job: turn a save intent into a
