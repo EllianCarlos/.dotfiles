@@ -71,11 +71,7 @@ in
       firefox
       discord
       spotify
-      # dvdnav disabled: mplayer pins the ancient libdvdnav_4_2_1, whose
-      # symbols now conflict with ffmpeg 7.1.5's libdvdnav 6.x at link time
-      # (undefined reference to `dvdnav_open2`). Only DVD *menu* navigation
-      # is lost; DVD/stream playback via ffmpeg still works.
-      (mplayer.override { dvdnavSupport = false; })
+      mplayer
       sxiv
       tmux
       devenv
@@ -83,12 +79,7 @@ in
       zip
       stress-ng
       jq
-      # nixpkgs' cargo-setup-hook forces system oniguruma/libgit2, but
-      # tuicr's derivation doesn't list them. Drop once nixpkgs fixes it.
-      (tuicr.overrideAttrs (old: {
-        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkg-config ];
-        buildInputs = (old.buildInputs or [ ]) ++ [ oniguruma libgit2 openssl zlib ];
-      }))
+      tuicr
       super-productivity
       pass
       google-chrome
@@ -114,6 +105,7 @@ in
       custom.wb-headset
       pavucontrol # waybar right-click on volume/mic
 
+
       # --- Voice typing (push-to-talk toggle, bound to SUPER+SHIFT+V) ---
       # Model lives on /mnt/nixdata/Projects (user-owned; /mnt/nixdata is root-only 0755;
       # root disk is tight); fetched on first use.
@@ -121,41 +113,24 @@ in
       whisper-cpp
       (writeShellApplication {
         name = "voice-type";
-        runtimeInputs = [ pipewire whisper-cpp wtype curl libnotify coreutils procps ];
-        text = ''
-          dir="''${XDG_RUNTIME_DIR:-/tmp}/voice-type"
-          model_dir="/mnt/nixdata/Projects/whisper"
-          model="$model_dir/ggml-small.bin"
-          mkdir -p "$dir"
-
-          # Second press: stop recording, transcribe, type.
-          if [ -f "$dir/pid" ] && kill -0 "$(cat "$dir/pid")" 2>/dev/null; then
-            kill -INT "$(cat "$dir/pid")"
-            rm -f "$dir/pid"
-            sleep 0.3
-            notify-send -t 2000 "Voice typing" "Transcribing..."
-            text="$(whisper-cli -m "$model" -f "$dir/rec.wav" -l auto -nt -np 2>/dev/null \
-              | tr '\n' ' ' | sed 's/^ *//; s/ *$//')"
-            if [ -n "$text" ]; then
-              wtype -- "$text"
-            else
-              notify-send -t 2000 "Voice typing" "Nothing heard"
-            fi
-            exit 0
-          fi
-
-          # First press: make sure the model exists, then start recording.
-          if [ ! -f "$model" ]; then
-            notify-send "Voice typing" "Downloading model (~470MB) to $model_dir"
-            mkdir -p "$model_dir"
-            curl -fL -o "$model.part" \
-              "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
-            mv "$model.part" "$model"
-          fi
-          pw-record --rate 16000 --channels 1 "$dir/rec.wav" &
-          echo $! > "$dir/pid"
-          notify-send -t 2000 "Voice typing" "Recording... press again to stop"
-        '';
+        runtimeInputs = [
+          pipewire
+          whisper-cpp
+          wtype
+          wl-clipboard
+          curl
+          libnotify
+          coreutils
+          findutils
+          gnugrep
+          gnused
+          procps
+          util-linux
+          jq
+          wezterm
+          herdr
+        ];
+        text = builtins.readFile ../files/voice-type/voice-type.sh;
       })
 
       # --- AI Agents ---
@@ -163,6 +138,7 @@ in
       # kiro
       # code-cursor
       claude-code
+      codex # OpenAI Codex CLI (ChatGPT login)
       custom.mnemon
       custom.engram
       opencodePinned
