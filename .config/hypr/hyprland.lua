@@ -94,15 +94,9 @@ hl.config({
     active_opacity = 1.0,
     inactive_opacity = 1.0,
     blur = { enabled = false },
-    shadow = { -- hard offset block, no soft shadow
-      enabled = true,
-      range = 0,
-      render_power = 1,
-      offset = "3 3",
-      sharp = true,
-      color = c.void,
-      color_inactive = c.void,
-    },
+    -- Off: the hard shadow read as extra right/bottom padding over the wallpaper
+    -- and painted black behind translucent windows.
+    shadow = { enabled = false },
   },
 
   group = {
@@ -128,7 +122,11 @@ hl.config({
     disable_hyprland_logo = true,
     disable_splash_rendering = true,
     font_family = "JetBrains Mono",
+    disable_watchdog_warning = true, -- "started without start-hyprland"
   },
+
+  -- No update-news or donation popups.
+  ecosystem = { no_update_news = true, no_donation_nag = true },
 
   binds = {
     -- Moving a window or focus over a monitor edge goes to the next monitor.
@@ -251,7 +249,7 @@ hl.bind(mainMod .. " + SHIFT + U", hl.dsp.workspace.toggle_special("minimized"))
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(w1))
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.config/hypr/scripts/powermenu.sh"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar")) -- toggle waybar
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-waybar.sh")) -- toggle waybar
 
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exit())
 
