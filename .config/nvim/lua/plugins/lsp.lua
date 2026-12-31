@@ -1,12 +1,8 @@
+-- Only set `opts` here: a `config` function would replace LazyVim's, which
+-- registers the LSP keymaps (gd, gD, gr, ...).
 return {
   "neovim/nvim-lspconfig",
-  dependencies = {
-    "saghen/blink.cmp",
-  },
-  config = function()
-    local lspconfig = require("lspconfig")
-    local capabilities = require("blink.cmp").get_lsp_capabilities()
-
+  opts = function(_, opts)
     local servers = {
       "lua_ls",
       "nil_ls",
@@ -23,9 +19,8 @@ return {
     }
 
     for _, server in ipairs(servers) do
-      lspconfig[server].setup({
-        capabilities = capabilities,
-      })
+      -- mason = false: use the binaries on PATH, not Mason downloads
+      opts.servers[server] = vim.tbl_deep_extend("force", opts.servers[server] or {}, { mason = false })
     end
   end,
 }
